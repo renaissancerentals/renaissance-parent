@@ -33,24 +33,28 @@ mvn versions:commit
 
 echo "✅ New version set: $NEW_VERSION"
 
-# Step 3: Prompt for commit message
+# Step 3: Show what will be committed, then prompt for the commit message. Everything is staged, new files included
+# (a plain "git commit -am" skips untracked files, which would push a commit that is missing new code).
 echo ""
+echo "📋 These changes will be committed:"
+git status --short
+# a secret must never ride along with "add everything"; an example file (.env.example) is fine
+if git status --short -uall | grep -Eq '(^|[ /])(\.env(\.[A-Za-z0-9_.-]+)?|deploy\.env|[^ /]*\.pem|id_rsa[^ /]*)$' \
+    && git status --short -uall | grep -E '(^|[ /])(\.env(\.[A-Za-z0-9_.-]+)?|deploy\.env|[^ /]*\.pem|id_rsa[^ /]*)$' | grep -Evq '\.(example|sample)$'; then
+    echo "🛑 A file that looks like a secret is among them (listed above). Add it to .gitignore or remove it, then run this again."
+    exit 1
+fi
 read -rp "✍️  Enter your commit message: " COMMIT_MSG
 
 # Step 4: Commit and push version bump
 echo "📦 Committing with message: $COMMIT_MSG"
-git commit -am "$COMMIT_MSG"
+git add -A
+git commit -m "$COMMIT_MSG"
 git push origin main
 
-# Step 5: Deploy to Maven Central
-echo "🚀 Deploying to Maven Central..."
-
-# Deploy BOM first
-mvn deploy -pl renaissance-bom -DskipTests
-
-# Deploy everything else (-Drelease=true activates gpg signing + central
-# publishing, which are gated off by default so consumer apps that inherit
-# renaissance-site-parent don't try to sign/publish on their own builds)
-mvn deploy -pl !renaissance-bom -DskipTests -Drelease=true
+# Step 5: Publish to the private Maven repository (Cloudflare R2). Safe to rerun on its own (./publish.sh) if it fails after
+# the commit above: it refuses a version that is already published, so remove a half-published version first.
+echo "🚀 Publishing $NEW_VERSION to renaissance-maven.contentmunch.com..."
+./publish.sh
 
 echo "🎉 Release complete: $NEW_VERSION"

@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.renaissancerentals</groupId>
     <artifactId>renaissance-bom</artifactId>
-    <version>3.54.0</version>
+    <version>3.55.0</version>
     <packaging>pom</packaging>
     <name>Renaissance BOM</name>
     <description>Bill of materials for Renaissancerentals libraries</description>
@@ -48,27 +48,27 @@
             <dependency>
                 <groupId>com.renaissancerentals</groupId>
                 <artifactId>renaissance-foundation-spring-boot-starter</artifactId>
-                <version>3.54.0</version>
+                <version>3.55.0</version>
             </dependency>
             <dependency>
                 <groupId>com.renaissancerentals</groupId>
                 <artifactId>renaissance-assets-spring-boot-starter</artifactId>
-                <version>3.54.0</version>
+                <version>3.55.0</version>
             </dependency>
             <dependency>
                 <groupId>com.renaissancerentals</groupId>
                 <artifactId>renaissance-monitor-spring-boot-starter</artifactId>
-                <version>3.54.0</version>
+                <version>3.55.0</version>
             </dependency>
             <dependency>
                 <groupId>com.renaissancerentals</groupId>
                 <artifactId>renaissance-api-spring-boot-starter</artifactId>
-                <version>3.54.0</version>
+                <version>3.55.0</version>
             </dependency>
             <dependency>
                 <groupId>com.renaissancerentals</groupId>
                 <artifactId>renaissance-persistence-spring-boot-starter</artifactId>
-                <version>3.54.0</version>
+                <version>3.55.0</version>
             </dependency>
 
             <!-- Mapping related-->
@@ -131,40 +131,58 @@
     <build>
         <plugins>
             <plugin>
-                <groupId>org.sonatype.central</groupId>
-                <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>0.11.0</version>
-                <extensions>true</extensions>
-                <configuration>
-                    <publishingServerId>central</publishingServerId>
-                    <autoPublish>true</autoPublish>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-gpg-plugin</artifactId>
-                <version>3.2.8</version>
-                <configuration>
-                    <signer>bc</signer>
-                    <keyFingerprint>897501A2DEE78F219D157045C47E2A3B6107BDAF</keyFingerprint>
-                </configuration>
-                <executions>
-                    <execution>
-                        <id>sign-artifacts</id>
-                        <phase>verify</phase>
-                        <goals>
-                            <goal>sign</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>versions-maven-plugin</artifactId>
                 <version>2.18.0</version>
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <!-- Maven Central publishing and signing, only when -Drelease=true (as in the parent POM). The BOM is not a child of
+                 the parent, so it repeats the gate: without it every "mvn deploy", including the private repository's
+                 publish.sh, would try to upload to Central. -->
+            <id>release</id>
+            <activation>
+                <property>
+                    <name>release</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.11.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <configuration>
+                            <signer>bc</signer>
+                            <keyFingerprint>897501A2DEE78F219D157045C47E2A3B6107BDAF</keyFingerprint>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
     <distributionManagement>
         <repository>
             <id>central</id>

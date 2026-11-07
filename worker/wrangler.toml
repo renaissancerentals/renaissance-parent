@@ -1,0 +1,8 @@
+name = "renaissance-maven-gate"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+routes = [{ pattern = "renaissance-maven.contentmunch.com", custom_domain = true }]
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "renaissance-maven"
