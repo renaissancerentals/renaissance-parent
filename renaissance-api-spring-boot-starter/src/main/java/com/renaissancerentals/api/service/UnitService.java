@@ -21,13 +21,13 @@ public class UnitService {
 
     public CompletableFuture<List<Unit>> getUnitsForFloorplanAsync(String floorplanId) {
         return CompletableFuture.supplyAsync(
-                () -> unitDao.findAllByFloorplanId(floorplanId).stream()
+                () -> unitDao.findAllNotHeldByFloorplanId(floorplanId).stream()
                         .map(unitMapper::toDomain)
                         .toList(),
                 virtualThreadExecutor);
     }
 
     public Optional<UnitEntity> getUnit(String unitId) {
-        return unitDao.findById(unitId);
+        return unitDao.findNotHeldById(unitId);
     }
 }

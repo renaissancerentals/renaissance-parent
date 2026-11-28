@@ -53,4 +53,31 @@ class UnitDaoIntegrationTest extends PostgresIntegrationTest {
 
         assertThat(result).hasSize(2);
     }
+
+    @Test
+    void notHeldReadsLeaveOutUnitsWithAPendingLeaseOrARenewingTenant() {
+        jdbcTemplate.update("INSERT INTO unit (id, floorplan_id) VALUES ('u-pending', 'f-active')");
+        jdbcTemplate.update("INSERT INTO unit (id, floorplan_id) VALUES ('u-renew', 'f-active')");
+        jdbcTemplate.update("INSERT INTO pending_note (unit_id, note, due_date, pending_lease) "
+                + "VALUES ('u-pending', 'lease', CURRENT_DATE, TRUE)");
+        jdbcTemplate.update("INSERT INTO renew_note (unit_id, renew_type) VALUES ('u-renew', 'YES')");
+
+        assertThat(unitDao.findAllNotHeldByFloorplanId("f-active"))
+                .extracting(UnitEntity::getId)
+                .containsExactlyInAnyOrder("u-active", "u-inactive-unit");
+        assertThat(unitDao.findNotHeldById("u-pending")).isEmpty();
+        assertThat(unitDao.findNotHeldById("u-renew")).isEmpty();
+        assertThat(unitDao.findNotHeldById("u-active")).isPresent();
+    }
+
+    @Test
+    void notHeldReadsShowAUnitAgainOnceItsPendingLeaseDueDateHasPassedOrForMaybe() {
+        jdbcTemplate.update("INSERT INTO pending_note (unit_id, note, due_date, pending_lease) "
+                + "VALUES ('u-active', 'lease', CURRENT_DATE - 1, TRUE)");
+        assertThat(unitDao.findNotHeldById("u-active")).isPresent();
+
+        jdbcTemplate.update("INSERT INTO renew_note (unit_id, renew_type, extension_date) "
+                + "VALUES ('u-active', 'MAYBE', CURRENT_DATE + 10)");
+        assertThat(unitDao.findNotHeldById("u-active")).isPresent();
+    }
 }
