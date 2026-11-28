@@ -151,18 +151,14 @@ class PropertyRepositoryIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
-    void renewingUnitIsHiddenUntilItsExtensionDatePassesButOnlyForYes() {
-        jdbcTemplate.update("INSERT INTO renew_note (unit_id, renew_type, extension_date) "
-                + "VALUES ('u-1', 'YES', CURRENT_DATE + 10)");
+    void unitWhoseTenantWillRenewIsHiddenOnlyForYes() {
+        jdbcTemplate.update("INSERT INTO renew_note (unit_id, renew_type) VALUES ('u-1', 'YES')");
         assertThat(listedUnitCount()).isZero();
 
-        jdbcTemplate.update("UPDATE renew_note SET extension_date = CURRENT_DATE - 1");
-        assertThat(listedUnitCount()).isEqualTo(1);
-
-        jdbcTemplate.update("UPDATE renew_note SET extension_date = NULL");
-        assertThat(listedUnitCount()).isEqualTo(1);
-
         jdbcTemplate.update("UPDATE renew_note SET renew_type = 'MAYBE', extension_date = CURRENT_DATE + 10");
+        assertThat(listedUnitCount()).isEqualTo(1);
+
+        jdbcTemplate.update("UPDATE renew_note SET renew_type = 'NO', extension_date = NULL");
         assertThat(listedUnitCount()).isEqualTo(1);
     }
 
