@@ -53,11 +53,13 @@ public class PropertyListingExtractor implements ResultSetExtractor<List<Propert
             String webSpecialDescription = rs.getString("webSpecialDescription");
 
             // --- Property ---
-            PropertyListing property = propertyMap.computeIfAbsent(propertyId, id -> PropertyListing.builder()
-                    .id(propertyId)
-                    .name(propertyName)
-                    .floorplans(new ArrayList<>())
-                    .build());
+            PropertyListing property = propertyMap.computeIfAbsent(
+                    propertyId,
+                    id -> PropertyListing.builder()
+                            .id(propertyId)
+                            .name(propertyName)
+                            .floorplans(new ArrayList<>())
+                            .build());
 
             // --- Floorplan map for deduplication ---
             Map<String, FloorplanListing> floorplanMap =

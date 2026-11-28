@@ -132,4 +132,42 @@ class PropertyRepositoryIntegrationTest extends PostgresIntegrationTest {
         assertThat(propertyRepository.getPropertySummaryForFloorplan("f-inactive-property"))
                 .isEmpty();
     }
+
+    @Test
+    void unitWithActivePendingLeaseIsHiddenFromListingUntilItsDueDatePasses() {
+        jdbcTemplate.update("INSERT INTO pending_note (unit_id, note, due_date, pending_lease) "
+                + "VALUES ('u-1', 'lease', CURRENT_DATE, TRUE)");
+        assertThat(listedUnitCount()).isZero();
+
+        jdbcTemplate.update("UPDATE pending_note SET due_date = CURRENT_DATE - 1");
+        assertThat(listedUnitCount()).isEqualTo(1);
+    }
+
+    @Test
+    void pendingNoteWithoutTheLeaseFlagDoesNotHideTheUnit() {
+        jdbcTemplate.update("INSERT INTO pending_note (unit_id, note, due_date, pending_lease) "
+                + "VALUES ('u-1', 'clean before move in', CURRENT_DATE + 30, FALSE)");
+        assertThat(listedUnitCount()).isEqualTo(1);
+    }
+
+    @Test
+    void renewingUnitIsHiddenUntilItsExtensionDatePassesButOnlyForYes() {
+        jdbcTemplate.update("INSERT INTO renew_note (unit_id, renew_type, extension_date) "
+                + "VALUES ('u-1', 'YES', CURRENT_DATE + 10)");
+        assertThat(listedUnitCount()).isZero();
+
+        jdbcTemplate.update("UPDATE renew_note SET extension_date = CURRENT_DATE - 1");
+        assertThat(listedUnitCount()).isEqualTo(1);
+
+        jdbcTemplate.update("UPDATE renew_note SET extension_date = NULL");
+        assertThat(listedUnitCount()).isEqualTo(1);
+
+        jdbcTemplate.update("UPDATE renew_note SET renew_type = 'MAYBE', extension_date = CURRENT_DATE + 10");
+        assertThat(listedUnitCount()).isEqualTo(1);
+    }
+
+    /** The listing joins units inwards, so a property whose only unit is held has no listing at all. */
+    private long listedUnitCount() {
+        return propertyRepository.getPropertyListing("p-yearly").isPresent() ? 1 : 0;
+    }
 }

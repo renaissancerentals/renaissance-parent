@@ -17,9 +17,15 @@ public record SubletRequest(
         @NotNull Float rent,
         @NotNull Boolean petsAllowed,
         @NotNull Boolean utilitiesIncluded,
-        @Size(max = 255, message = "allowed length up to {max}") @NotNull String address,
+
+        @Size(max = 255, message = "allowed length up to {max}") @NotNull
+        String address,
+
         @NotNull String zipcode,
-        @NotNull @Size(max = 255, message = "allowed length up to {max}") String title,
+
+        @NotNull @Size(max = 255, message = "allowed length up to {max}")
+        String title,
+
         @NotNull String description,
         @HoneyPot String preferredName)
         implements CaptchaEnabledRequest {}

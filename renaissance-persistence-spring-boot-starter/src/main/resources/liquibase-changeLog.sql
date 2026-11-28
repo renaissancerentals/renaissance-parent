@@ -1114,3 +1114,9 @@ CREATE TABLE api_key
     last_used_at TIMESTAMPTZ,
     CONSTRAINT uq_api_key_hash UNIQUE (key_hash)
 );
+
+-- changeset renaissance-admin:90
+-- A pending note can mark its unit as "pending lease": the unit is then kept off the public site until the note's due
+-- date has passed. The flag is never cleared by a job; readers only honour it while due_date >= today.
+ALTER TABLE pending_note
+    ADD COLUMN pending_lease BOOLEAN NOT NULL DEFAULT FALSE;

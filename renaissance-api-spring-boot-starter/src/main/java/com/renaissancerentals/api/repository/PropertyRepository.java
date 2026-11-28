@@ -37,8 +37,7 @@ public class PropertyRepository {
 
     private final PropertyListingExtractor propertyListingExtractor;
 
-    private static final String TEAM_MEMBER_SQL =
-            """
+    private static final String TEAM_MEMBER_SQL = """
             SELECT DISTINCT
                 tm.*
             FROM team_member tm
@@ -62,8 +61,8 @@ public class PropertyRepository {
     }
 
     public Optional<PropertyDetails> getProperty(String propertyId) {
-        SqlBuilder sqlBuilder = new SqlBuilder(
-                        """
+        SqlBuilder sqlBuilder =
+                new SqlBuilder("""
                 SELECT p.*,
                        l.id                       as leasingOfficeId,
                        l.name                     as leasingOfficeName,
@@ -78,9 +77,7 @@ public class PropertyRepository {
                        l.office_image_description as leasingOfficeImageDescription
                 from property p
                          join leasing_office l on p.leasing_office_id = l.id
-                """)
-                .where("p.id = :id", "id", propertyId)
-                .where("p.active = :active", "active", true);
+                """).where("p.id = :id", "id", propertyId).where("p.active = :active", "active", true);
         return jdbcTemplate.query(sqlBuilder.sql(), sqlBuilder.params(), propertyDetailsJdbcMapper).stream()
                 .findFirst()
                 .map(propertyDetails -> {
@@ -92,8 +89,7 @@ public class PropertyRepository {
                 });
     }
 
-    private static final String PROPERTY_LISTING_SQL =
-            """
+    private static final String PROPERTY_LISTING_SQL = """
             SELECT p.id          AS propertyId,
                    p.name        AS propertyName,
                    p.lease_type  AS propertyLeaseType,
@@ -120,12 +116,12 @@ public class PropertyRepository {
                    w.description AS webSpecialDescription
             FROM property p
                      INNER JOIN floorplan f ON f.property_id = p.id
-                     INNER JOIN unit u ON u.floorplan_id = f.id
+                     INNER JOIN unit u ON u.floorplan_id = f.id {{UNIT_NOT_HELD}}
                      LEFT JOIN web_special w
                             ON w.floorplan_id = f.id
                            AND w.start_date <= CURRENT_DATE
                            AND (w.end_date IS NULL OR w.end_date >= CURRENT_DATE)
-            """;
+            """.replace("{{UNIT_NOT_HELD}}", UnitHoldSql.NOT_HELD);
 
     public Optional<PropertyListing> getPropertyListing(String propertyId) {
 
@@ -156,8 +152,7 @@ public class PropertyRepository {
     }
 
     public Optional<PropertySummary> getPropertySummaryForFloorplan(String floorplanId) {
-        SqlBuilder sqlBuilder = new SqlBuilder(
-                        """
+        SqlBuilder sqlBuilder = new SqlBuilder("""
                 SELECT p.id,
                        p.name,
                        p.address,
@@ -182,8 +177,7 @@ public class PropertyRepository {
     }
 
     public Optional<PropertySummary> getPropertySummaryForProperty(String propertyId) {
-        SqlBuilder sqlBuilder = new SqlBuilder(
-                        """
+        SqlBuilder sqlBuilder = new SqlBuilder("""
                 SELECT p.id,
                        p.name,
                        p.address,

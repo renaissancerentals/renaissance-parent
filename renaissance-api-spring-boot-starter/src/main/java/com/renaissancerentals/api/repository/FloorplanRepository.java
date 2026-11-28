@@ -24,8 +24,7 @@ public class FloorplanRepository {
     private final FloorplanDetailsExtractor floorplanDetailsExtractor;
     private final FloorplanSpotlightExtractor floorplanSpotlightExtractor;
 
-    private static final String FLOORPLAN_DETAILS_SQL =
-            """
+    private static final String FLOORPLAN_DETAILS_SQL = """
             SELECT f.id,
                    f.name,
                    f.bedroom,
@@ -73,11 +72,11 @@ public class FloorplanRepository {
                    a.featured    AS amenity_featured,
                    a.type        AS amenity_type
             FROM floorplan f
-                     LEFT JOIN unit u ON f.id = u.floorplan_id AND u.active = true
+                     LEFT JOIN unit u ON f.id = u.floorplan_id AND u.active = true {{UNIT_NOT_HELD}}
                      LEFT JOIN web_special w ON f.id = w.floorplan_id AND w.start_date <= CURRENT_DATE
                 AND (w.end_date IS NULL OR w.end_date >= CURRENT_DATE)
                      LEFT JOIN amenity a ON f.id = a.floorplan_id
-            """;
+            """.replace("{{UNIT_NOT_HELD}}", UnitHoldSql.NOT_HELD);
 
     public List<FloorplanDetails> getFloorplanDetailsForProperty(String propertyId) {
 
@@ -111,8 +110,7 @@ public class FloorplanRepository {
                 : Optional.ofNullable(floorplanDetails.getFirst());
     }
 
-    private static final String SPOTLIGHT_SQL =
-            """
+    private static final String SPOTLIGHT_SQL = """
             SELECT f.id,
                    f.name,
                    f.meta_description,
@@ -131,9 +129,9 @@ public class FloorplanRepository {
                    u.zipcode as unit_zipcode
             FROM floorplan f
                      JOIN property p on f.property_id = p.id AND p.active = true
-                     LEFT JOIN unit u ON f.id = u.floorplan_id AND u.active = true
+                     LEFT JOIN unit u ON f.id = u.floorplan_id AND u.active = true {{UNIT_NOT_HELD}}
 
-            """;
+            """.replace("{{UNIT_NOT_HELD}}", UnitHoldSql.NOT_HELD);
 
     public List<FloorplanSpotlight> getFeaturedSpotlights() {
         SqlBuilder sqlBuilder = new SqlBuilder(SPOTLIGHT_SQL)
@@ -158,19 +156,14 @@ public class FloorplanRepository {
      */
     public Optional<String> findCurrentIdOfRenamed(String oldId) {
         try {
-            return jdbcTemplate
-                    .queryForList(
-                            """
+            return jdbcTemplate.queryForList("""
                             SELECT h.floorplan_id
                             FROM floorplan_slug_history h
                                      JOIN floorplan f ON f.id = h.floorplan_id
                             WHERE h.old_id = :oldId
                               AND f.active = true
                               AND f.style != 'GARAGE'
-                            """,
-                            Map.of("oldId", oldId),
-                            String.class)
-                    .stream()
+                            """, Map.of("oldId", oldId), String.class).stream()
                     .findFirst();
         } catch (BadSqlGrammarException e) {
             // The table comes with the admin's database migration. Until that has run nothing is renamed yet.

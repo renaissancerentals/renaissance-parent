@@ -38,22 +38,24 @@ public class FloorplanSpotlightExtractor implements ResultSetExtractor<List<Floo
             String unitAddress = rs.getString("unit_address");
             String unitZipcode = rs.getString("unit_zipcode");
 
-            floorplanSpotlightMap.computeIfAbsent(floorplanId, id -> FloorplanSpotlight.builder()
-                    .id(floorplanId)
-                    .name(name)
-                    .metaDescription(metaDescription)
-                    .bedroom(bedroom)
-                    .bathroom(bathroom)
-                    .style(style)
-                    .coverImage(coverImage)
-                    .units(new ArrayList<>())
-                    .property(PropertySpotlight.builder()
-                            .id(propertyId)
-                            .name(propertyName)
-                            .address(propertyAddress)
-                            .zipcode(propertyZipcode)
-                            .build())
-                    .build());
+            floorplanSpotlightMap.computeIfAbsent(
+                    floorplanId,
+                    id -> FloorplanSpotlight.builder()
+                            .id(floorplanId)
+                            .name(name)
+                            .metaDescription(metaDescription)
+                            .bedroom(bedroom)
+                            .bathroom(bathroom)
+                            .style(style)
+                            .coverImage(coverImage)
+                            .units(new ArrayList<>())
+                            .property(PropertySpotlight.builder()
+                                    .id(propertyId)
+                                    .name(propertyName)
+                                    .address(propertyAddress)
+                                    .zipcode(propertyZipcode)
+                                    .build())
+                            .build());
 
             if (unitId != null) {
                 floorplanSpotlightMap

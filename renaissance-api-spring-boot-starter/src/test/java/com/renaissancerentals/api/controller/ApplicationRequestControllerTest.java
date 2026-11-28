@@ -76,8 +76,7 @@ class ApplicationRequestControllerTest {
 
     @Test
     void postApplicationRequestMissingRequiredFieldReturns400() throws Exception {
-        String missingEmail =
-                """
+        String missingEmail = """
                 {"firstName":"Jane","lastName":"Doe","property":"p-1","currentPage":"https://site/apply","community":"Summer House"}
                 """;
 

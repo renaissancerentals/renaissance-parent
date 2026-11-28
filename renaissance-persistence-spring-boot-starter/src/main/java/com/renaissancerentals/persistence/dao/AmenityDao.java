@@ -9,8 +9,7 @@ import org.springframework.data.repository.query.Param;
 public interface AmenityDao extends CrudRepository<AmenityEntity, Long> {
     List<AmenityEntity> findByFloorplanId(@Param("floorplanId") String floorplanId);
 
-    @Query(
-            """
+    @Query("""
             SELECT DISTINCT type, name
                 FROM amenity
                 ORDER BY type, name

@@ -78,8 +78,7 @@ class ContactControllerTest {
 
     @Test
     void postContactMissingRequiredFieldReturns400() throws Exception {
-        String missingEmail =
-                """
+        String missingEmail = """
                 {"firstName":"Jane","lastName":"Doe","phone":"8125550000","property":"p-1","currentPage":"https://site/contact"}
                 """;
 

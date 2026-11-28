@@ -11,16 +11,14 @@ import org.springframework.stereotype.Repository;
 public interface SplitBillDao extends CrudRepository<SplitBillEntity, Long> {
 
     @Modifying
-    @Query(
-            """
+    @Query("""
             INSERT INTO split_bill (owner_data, last_modified_date)
             VALUES (:ownerData::jsonb, CURRENT_TIMESTAMP)
             """)
     void insert(@Param("ownerData") String ownerData);
 
     @Modifying
-    @Query(
-            """
+    @Query("""
             UPDATE split_bill
             SET owner_data         = :ownerData::jsonb,
                 last_modified_date = CURRENT_TIMESTAMP

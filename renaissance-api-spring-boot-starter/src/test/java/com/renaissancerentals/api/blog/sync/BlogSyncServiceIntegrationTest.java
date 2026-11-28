@@ -91,8 +91,9 @@ class BlogSyncServiceIntegrationTest extends PostgresIntegrationTest {
         assertThat(store.media("ab/img1")).isPresent();
         assertThat(store.cursor()).contains("c1");
         assertThat(source.acknowledged).containsExactly("c1");
-        assertThat(store.status()).get().satisfies(s -> assertThat(s.lastSuccessAt())
-                .isNotNull());
+        assertThat(store.status())
+                .get()
+                .satisfies(s -> assertThat(s.lastSuccessAt()).isNotNull());
     }
 
     @Test
@@ -179,8 +180,9 @@ class BlogSyncServiceIntegrationTest extends PostgresIntegrationTest {
 
         assertThat(store.cursor()).isEmpty();
         assertThat(store.find("abcd")).isEmpty();
-        assertThat(store.status()).get().satisfies(s -> assertThat(s.lastError())
-                .contains("media"));
+        assertThat(store.status())
+                .get()
+                .satisfies(s -> assertThat(s.lastError()).contains("media"));
     }
 
     @Test

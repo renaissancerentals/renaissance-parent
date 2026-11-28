@@ -90,8 +90,9 @@ public class FloorplanDetailsExtractor implements ResultSetExtractor<List<Floorp
             String amenityType = rs.getString("amenity_type");
 
             // --- Floorplan: create if not exists ---
-            FloorplanDetails floorplanDetails =
-                    floorplanMap.computeIfAbsent(floorplanId, id -> FloorplanDetails.builder()
+            FloorplanDetails floorplanDetails = floorplanMap.computeIfAbsent(
+                    floorplanId,
+                    id -> FloorplanDetails.builder()
                             .id(floorplanId)
                             .name(name)
                             .bedroom(bedroom)

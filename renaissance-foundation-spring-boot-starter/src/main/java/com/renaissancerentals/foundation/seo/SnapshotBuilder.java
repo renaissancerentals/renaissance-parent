@@ -31,15 +31,14 @@ public class SnapshotBuilder {
             return null;
         }
         try {
-            var list =
-                    switch (kind.trim().toLowerCase(java.util.Locale.ROOT)) {
-                        case "floorplans" -> floorplans();
-                        case "units" -> units();
-                        case "sublets" -> sublets();
-                        case "jobs" -> jobs();
-                        case "communities" -> communities();
-                        default -> null;
-                    };
+            var list = switch (kind.trim().toLowerCase(java.util.Locale.ROOT)) {
+                case "floorplans" -> floorplans();
+                case "units" -> units();
+                case "sublets" -> sublets();
+                case "jobs" -> jobs();
+                case "communities" -> communities();
+                default -> null;
+            };
             return list == null ? null : heading(title, description) + list;
         } catch (SeoDataUnavailableException e) {
             log.warn("Snapshot '{}' unavailable: {}", kind, e.getMessage());

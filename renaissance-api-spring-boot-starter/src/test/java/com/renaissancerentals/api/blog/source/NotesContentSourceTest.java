@@ -30,10 +30,7 @@ class NotesContentSourceTest {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/api/feed/changes", ex -> {
             record(ex);
-            json(
-                    ex,
-                    200,
-                    """
+            json(ex, 200, """
                     {"items":[{"id":"ab/abcd","version":2,"status":"PUBLISHED","at":"2026-10-09T10:00:00Z","title":"T",
                       "excerpt":"E","cover":"ab/img1","category":"Guides","publishedAt":"2026-10-09T10:00:00Z",
                       "updatedAt":"2026-10-09T10:00:00Z","contentHtml":"<p>x</p>","media":["ab/img1"]},

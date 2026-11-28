@@ -70,8 +70,9 @@ public class FloorplanController {
             case DETAILS -> {
                 return ResponseEntity.ok(floorplanRepository.getActiveFloorplansDetails());
             }
-            default -> throw new ClientException(
-                    ErrorMessage.builder().message("Unsupported Projection").build());
+            default ->
+                throw new ClientException(
+                        ErrorMessage.builder().message("Unsupported Projection").build());
         }
     }
 

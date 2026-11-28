@@ -24,14 +24,17 @@ public class MonitorConfiguration {
             MonitorConfigProperties configProperties, MonitoringAppStore appStore) {
         return args -> {
             final var apps = configProperties.applications().entrySet().stream()
-                    .collect(Collectors.toMap(Map.Entry::getKey, e -> MonitoringApp.builder()
-                            .name(e.getKey())
-                            .healthEndpoint(e.getValue().healthEndpoint())
-                            .health(HealthMetadata.builder()
-                                    .status(HealthStatus.UP)
-                                    .updatedAt(LocalDateTime.now(ZoneId.of(configProperties.monitoringZoneId())))
-                                    .build())
-                            .build()));
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey,
+                            e -> MonitoringApp.builder()
+                                    .name(e.getKey())
+                                    .healthEndpoint(e.getValue().healthEndpoint())
+                                    .health(HealthMetadata.builder()
+                                            .status(HealthStatus.UP)
+                                            .updatedAt(
+                                                    LocalDateTime.now(ZoneId.of(configProperties.monitoringZoneId())))
+                                            .build())
+                                    .build()));
             appStore.putAll(apps);
         };
     }

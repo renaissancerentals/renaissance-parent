@@ -428,9 +428,11 @@ public class EntityPageContributor implements SeoPageContributor, SitemapContrib
             return;
         }
         var groups = new java.util.LinkedHashMap<String, List<String>>();
-        amenities.stream().filter(a -> !SeoText.blank(a.name())).limit(60).forEach(a -> groups.computeIfAbsent(
-                        SeoFacts.heading(a.type()), k -> new ArrayList<>())
-                .add(SeoText.plain(a.name())));
+        amenities.stream()
+                .filter(a -> !SeoText.blank(a.name()))
+                .limit(60)
+                .forEach(a -> groups.computeIfAbsent(SeoFacts.heading(a.type()), k -> new ArrayList<>())
+                        .add(SeoText.plain(a.name())));
         groups.forEach((heading, names) -> {
             html.append("<h2>").append(SeoText.esc(heading)).append("</h2><ul>");
             names.forEach(n -> html.append("<li>").append(SeoText.esc(n)).append("</li>"));

@@ -64,7 +64,11 @@ public class SeoShellFilter extends OncePerRequestFilter {
         var meta = seo.resolve(path);
         if (meta.redirectTo() != null) {
             // permanent: search engines move the old address's standing to the new one. Nothing of the page is sent.
-            var query = request.getQueryString();
+            // the container already refuses line breaks in a request line; dropping them again keeps a header split
+            // impossible even if that ever changes.
+            var query = request.getQueryString() == null
+                    ? null
+                    : request.getQueryString().replaceAll("[\\r\\n]", "");
             response.setStatus(HttpServletResponse.SC_MOVED_PERMANENTLY);
             response.setHeader("Location", meta.redirectTo() + (query == null ? "" : "?" + query));
             response.setHeader("Cache-Control", "public, max-age=3600");

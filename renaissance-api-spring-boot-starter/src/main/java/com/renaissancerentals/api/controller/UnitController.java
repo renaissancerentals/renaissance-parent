@@ -33,8 +33,9 @@ public class UnitController {
         return switch (projection) {
             case UTILITIES -> ResponseEntity.ok(unitRepository.getUnitUtilities(unitId));
             case UNIT_FLOORPLAN -> ResponseEntity.ok(floorplanService.getUnitFloorplan(unitId));
-            default -> throw new ClientException(
-                    ErrorMessage.builder().message("Unsupported Projection").build());
+            default ->
+                throw new ClientException(
+                        ErrorMessage.builder().message("Unsupported Projection").build());
         };
     }
 }

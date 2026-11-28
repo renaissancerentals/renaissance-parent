@@ -31,16 +31,18 @@ public class PropertySummaryExtractor implements ResultSetExtractor<List<Propert
             String busRoute = rs.getString("bus_route");
             String busRouteLink = rs.getString("bus_route_link");
 
-            propertyMap.computeIfAbsent(id, propertyId -> PropertySummary.builder()
-                    .id(id)
-                    .name(name)
-                    .address(address)
-                    .zipcode(zipcode)
-                    .email(email)
-                    .phone(phone)
-                    .leaseType(leaseType)
-                    .busRoutes(new ArrayList<>())
-                    .build());
+            propertyMap.computeIfAbsent(
+                    id,
+                    propertyId -> PropertySummary.builder()
+                            .id(id)
+                            .name(name)
+                            .address(address)
+                            .zipcode(zipcode)
+                            .email(email)
+                            .phone(phone)
+                            .leaseType(leaseType)
+                            .busRoutes(new ArrayList<>())
+                            .build());
 
             if (busRouteId != null) {
                 propertyMap

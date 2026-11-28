@@ -24,6 +24,9 @@ public class PendingNoteEntity implements Serializable {
 
     private LocalDate dueDate;
 
+    /** Keeps the unit off the public site until dueDate has passed. */
+    private Boolean pendingLease;
+
     private String updatedBy;
 
     @LastModifiedDate

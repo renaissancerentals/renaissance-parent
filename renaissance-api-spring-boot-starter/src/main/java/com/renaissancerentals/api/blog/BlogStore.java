@@ -59,13 +59,10 @@ public class BlogStore {
 
     /** Takes a post down and drops its text. Ignored if a newer version is here. */
     public boolean remove(String id, int version) {
-        return jdbc.update(
-                        """
+        return jdbc.update("""
                 UPDATE blog_post SET removed_at = NOW(), body = '', source_version = :version
                 WHERE id = :id AND removed_at IS NULL AND source_version <= :version
-                """,
-                        Map.of("id", id, "version", version))
-                > 0;
+                """, Map.of("id", id, "version", version)) > 0;
     }
 
     /** Takes a post down without touching the version it was held at (for a post that is no longer public). */
@@ -117,12 +114,10 @@ public class BlogStore {
     // ---- images and documents
 
     public void putMedia(String ref, SourceMedia media) {
-        jdbc.update(
-                """
+        jdbc.update("""
                 INSERT INTO blog_media (ref, content_type, content, fetched_at) VALUES (:ref, :type, :content, NOW())
                 ON CONFLICT (ref) DO UPDATE SET content_type = EXCLUDED.content_type, content = EXCLUDED.content, fetched_at = NOW()
-                """,
-                Map.of("ref", ref, "type", media.contentType(), "content", media.content()));
+                """, Map.of("ref", ref, "type", media.contentType(), "content", media.content()));
     }
 
     public boolean hasMedia(String ref) {
@@ -156,31 +151,25 @@ public class BlogStore {
     }
 
     public void saveCursor(String cursor) {
-        jdbc.update(
-                """
+        jdbc.update("""
                 INSERT INTO sync_state (name, cursor_value, last_success_at) VALUES (:name, :cursor, NOW())
                 ON CONFLICT (name) DO UPDATE SET cursor_value = EXCLUDED.cursor_value, last_success_at = NOW()
-                """,
-                Map.of("name", SYNC_NAME, "cursor", cursor));
+                """, Map.of("name", SYNC_NAME, "cursor", cursor));
     }
 
     /** A run that finished without a failure, even if there was nothing new. */
     public void recordSuccess() {
-        jdbc.update(
-                """
+        jdbc.update("""
                 INSERT INTO sync_state (name, last_success_at) VALUES (:name, NOW())
                 ON CONFLICT (name) DO UPDATE SET last_success_at = NOW(), last_error = NULL, last_error_at = NULL
-                """,
-                Map.of("name", SYNC_NAME));
+                """, Map.of("name", SYNC_NAME));
     }
 
     public void recordError(String message) {
-        jdbc.update(
-                """
+        jdbc.update("""
                 INSERT INTO sync_state (name, last_error, last_error_at) VALUES (:name, :error, NOW())
                 ON CONFLICT (name) DO UPDATE SET last_error = EXCLUDED.last_error, last_error_at = NOW()
-                """,
-                Map.of("name", SYNC_NAME, "error", truncate(message)));
+                """, Map.of("name", SYNC_NAME, "error", truncate(message)));
     }
 
     public Optional<SyncStatus> status() {
@@ -207,9 +196,7 @@ public class BlogStore {
                                     THEN sync_failure.failures + 1 ELSE 1 END,
                     source_version = EXCLUDED.source_version, last_error = EXCLUDED.last_error
                 RETURNING failures
-                """,
-                Map.of("id", postId, "version", version, "error", truncate(message)),
-                Integer.class);
+                """, Map.of("id", postId, "version", version, "error", truncate(message)), Integer.class);
         // an upsert that RETURNING always returns a row for; a missing one would be a database fault, not a count of
         // zero
         if (failures == null) throw new IllegalStateException("No failure count came back for post " + postId);

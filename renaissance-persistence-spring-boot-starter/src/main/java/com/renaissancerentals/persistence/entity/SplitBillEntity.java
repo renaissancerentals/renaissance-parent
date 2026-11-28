@@ -9,7 +9,8 @@ import org.springframework.data.relational.core.mapping.Table;
 
 @Table("split_bill")
 @Builder
-public record SplitBillEntity(@Id Long id, OwnerData ownerData, @LastModifiedDate LocalDateTime lastModifiedDate) {
+public record SplitBillEntity(
+        @Id Long id, OwnerData ownerData, @LastModifiedDate LocalDateTime lastModifiedDate) {
 
     public record OwnerData(List<Owner> owners) {}
 

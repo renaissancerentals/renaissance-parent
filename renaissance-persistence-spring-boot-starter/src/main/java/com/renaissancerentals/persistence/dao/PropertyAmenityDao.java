@@ -8,8 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface PropertyAmenityDao extends CrudRepository<PropertyAmenityEntity, Long> {
 
-    @Query(
-            """
+    @Query("""
             SELECT DISTINCT type, name
                 FROM property_amenity
                 ORDER BY type, name
