@@ -52,9 +52,9 @@ class SeoGeoTest {
                 "Dogs on ground level only. $25/mo per dog.",
                 "Large living space with a walk-through closet.",
                 List.of(
-                        new SeoData.Utility("water", "INCLUDED_UTILITY", null),
-                        new SeoData.Utility("trash removal", "INCLUDED_UTILITY", null),
-                        new SeoData.Utility("electric", "RESIDENT_UTILITY", 90f)));
+                        new SeoData.Utility("water", "INCLUDED_UTILITY", null, null),
+                        new SeoData.Utility("trash removal", "INCLUDED_UTILITY", null, null),
+                        new SeoData.Utility("electric", "RESIDENT_UTILITY", 90f, 110f)));
         data.floorplans.put("hg-2br", floorplan);
         data.units.put(
                 "u1",
@@ -124,7 +124,7 @@ class SeoGeoTest {
                 .contains("Pets allowed: cats, small dogs and large dogs")
                 .contains("Pet policy: Dogs on ground level only. $25/mo per dog.")
                 .contains("Rent includes: water and trash removal")
-                .contains("Paid by the resident: electric (about $90 per month)")
+                .contains("Paid by the resident: electric (about $90 - $110 per month)")
                 .contains("<h2>Highlights</h2><p>Large living space with a walk-through closet.</p>")
                 .contains("$600 deposit")
                 .contains("ground floor");

@@ -67,6 +67,11 @@ final class SeoFacts {
         return "$" + String.format(Locale.ROOT, "%,d", Math.round(amount.doubleValue()));
     }
 
+    /** "$75 - $100" for a range, "$75" for a single value or when the high end is not above the low end. */
+    static String billRange(Float min, Float max) {
+        return max != null && Math.round(max) > Math.round(min) ? money(min) + " - " + money(max) : money(min);
+    }
+
     static String join(List<String> items) {
         if (items.size() <= 1) {
             return String.join("", items);
@@ -92,7 +97,8 @@ final class SeoFacts {
                 .filter(u -> "RESIDENT_UTILITY".equalsIgnoreCase(u.type()) && !SeoText.blank(u.name()))
                 .map(u -> SeoText.plain(u.name())
                         + (u.averageMonthlyBill() != null && u.averageMonthlyBill() > 0
-                                ? " (about " + money(u.averageMonthlyBill()) + " per month)"
+                                ? " (about " + billRange(u.averageMonthlyBill(), u.averageMonthlyBillMax())
+                                        + " per month)"
                                 : ""))
                 .toList();
     }

@@ -64,4 +64,21 @@ class UtilityDaoIntegrationTest extends PostgresIntegrationTest {
         assertThat(utilityDao.findByFloorplanId("f-1")).isEmpty();
         assertThat(utilityDao.findByFloorplanId("f-2")).hasSize(1);
     }
+
+    @Test
+    void averageMonthlyBillRangeRoundTrips() {
+        // explicit ids are seeded above, so insert directly rather than through the id sequence
+        jdbcTemplate.update("INSERT INTO utility (id, name, type, floorplan_id, average_monthly_bill, "
+                + "average_monthly_bill_max) VALUES (10, 'Gas', 'RESIDENT_UTILITY', 'f-2', 75, 100)");
+        jdbcTemplate.update("INSERT INTO utility (id, name, type, floorplan_id, average_monthly_bill) "
+                + "VALUES (11, 'Trash', 'RESIDENT_UTILITY', 'f-2', 20)");
+
+        var range = utilityDao.findByFloorplanIdAndNameAndType("f-2", "Gas", "RESIDENT_UTILITY");
+        var single = utilityDao.findByFloorplanIdAndNameAndType("f-2", "Trash", "RESIDENT_UTILITY");
+
+        assertThat(range.get(0).getAverageMonthlyBill()).isEqualTo(75f);
+        assertThat(range.get(0).getAverageMonthlyBillMax()).isEqualTo(100f);
+        assertThat(single.get(0).getAverageMonthlyBill()).isEqualTo(20f);
+        assertThat(single.get(0).getAverageMonthlyBillMax()).isNull();
+    }
 }

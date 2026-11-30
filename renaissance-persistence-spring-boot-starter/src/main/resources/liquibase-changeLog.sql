@@ -1120,3 +1120,9 @@ CREATE TABLE api_key
 -- date has passed. The flag is never cleared by a job; readers only honour it while due_date >= today.
 ALTER TABLE pending_note
     ADD COLUMN pending_lease BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- changeset renaissance-admin:91
+-- An average monthly bill can be a range ("$75 - $100"). average_monthly_bill stays the single value / low end of the
+-- range, so existing rows keep working; the new column is the optional high end (NULL = no range).
+ALTER TABLE utility
+    ADD COLUMN average_monthly_bill_max REAL;

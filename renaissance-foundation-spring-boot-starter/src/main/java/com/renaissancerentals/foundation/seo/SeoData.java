@@ -21,7 +21,7 @@ public final class SeoData {
             String name, String address, String zipcode, String phone, String officeHours, String direction) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Utility(String name, String type, Float averageMonthlyBill) {}
+    public record Utility(String name, String type, Float averageMonthlyBill, Float averageMonthlyBillMax) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record PropertyRef(String id, String name, String address, String zipcode, String email, String phone) {}

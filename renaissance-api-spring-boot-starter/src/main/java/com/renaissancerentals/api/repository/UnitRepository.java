@@ -45,6 +45,7 @@ public class UnitRepository {
                         .name(utilityEntity.getName())
                         .type(utilityEntity.getType())
                         .averageMonthlyBill(utilityEntity.getAverageMonthlyBill())
+                        .averageMonthlyBillMax(utilityEntity.getAverageMonthlyBillMax())
                         .build())
                 .toList();
         return UnitUtilities.builder()

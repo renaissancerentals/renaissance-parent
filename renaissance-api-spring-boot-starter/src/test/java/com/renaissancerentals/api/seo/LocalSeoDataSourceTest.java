@@ -138,8 +138,10 @@ class LocalSeoDataSourceTest {
                         .petPolicy("Ground level only")
                         .highlights("Large living space")
                         .utilities(List.of(
-                                new com.renaissancerentals.api.domain.Utility(1L, "water", "INCLUDED_UTILITY", null),
-                                new com.renaissancerentals.api.domain.Utility(2L, "electric", "RESIDENT_UTILITY", 90f)))
+                                new com.renaissancerentals.api.domain.Utility(
+                                        1L, "water", "INCLUDED_UTILITY", null, null),
+                                new com.renaissancerentals.api.domain.Utility(
+                                        2L, "electric", "RESIDENT_UTILITY", 90f, 110f)))
                         .build());
         when(propertyService.getProperty("high-grove"))
                 .thenReturn(PropertyDetails.builder()

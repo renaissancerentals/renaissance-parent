@@ -24,7 +24,11 @@ public class UtilityEntity implements Serializable, FloorplanAware {
 
     private String type;
 
+    /** The single average bill, or the low end of a range when {@link #averageMonthlyBillMax} is set. */
     private Float averageMonthlyBill;
+
+    /** High end of the average bill range; null when the bill is a single value. */
+    private Float averageMonthlyBillMax;
 
     @LastModifiedBy
     private String lastModifiedBy;
