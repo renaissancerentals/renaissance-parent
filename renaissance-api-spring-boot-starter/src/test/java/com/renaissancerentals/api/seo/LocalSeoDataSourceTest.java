@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.renaissancerentals.api.domain.Faq;
 import com.renaissancerentals.api.domain.JobVacancy;
 import com.renaissancerentals.api.domain.Sublet;
@@ -27,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 class LocalSeoDataSourceTest {
 
@@ -41,7 +40,7 @@ class LocalSeoDataSourceTest {
             floorplanRepository,
             subletRepository,
             jobRepository,
-            new ObjectMapper().registerModule(new JavaTimeModule()));
+            new ObjectMapper());
 
     @Test
     void propertyDetailsAreConvertedAndExtraFieldsDropped() {

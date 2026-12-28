@@ -24,7 +24,9 @@ public class UnitRepository {
     private final PropertyDao propertyRepository;
 
     public List<UnitAddress> getAllAddresses() {
-        return unitDao.findAllActive().stream().map(unitMapper::toAddress).toList();
+        return unitDao.findAllActiveAddresses().stream()
+                .map(row -> new UnitAddress(row.id(), row.address(), row.zipcode()))
+                .toList();
     }
 
     public UnitUtilities getUnitUtilities(String unitId) {

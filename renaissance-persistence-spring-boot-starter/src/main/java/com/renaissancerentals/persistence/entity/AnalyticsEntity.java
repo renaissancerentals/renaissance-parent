@@ -4,11 +4,11 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.domain.Persistable;
 import org.springframework.data.relational.core.mapping.Table;
-import org.springframework.lang.Nullable;
 
 @Data
 @EqualsAndHashCode(of = {"name", "type", "subType"})

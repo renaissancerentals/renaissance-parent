@@ -48,7 +48,7 @@ public final class ApiCacheAdvice implements ResponseBodyAdvice<Object> {
         if (request instanceof ServletServerHttpRequest servletRequest
                 && response instanceof ServletServerHttpResponse servletResponse
                 && cacheable(servletRequest.getServletRequest(), servletResponse.getServletResponse())
-                && !response.getHeaders().containsKey(HttpHeaders.CACHE_CONTROL)) {
+                && !response.getHeaders().containsHeader(HttpHeaders.CACHE_CONTROL)) {
             response.getHeaders()
                     .setCacheControl(CacheControl.maxAge(properties.maxAge())
                             .cachePublic()

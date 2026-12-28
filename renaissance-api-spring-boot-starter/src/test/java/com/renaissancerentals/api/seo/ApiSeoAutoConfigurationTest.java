@@ -3,7 +3,6 @@ package com.renaissancerentals.api.seo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.renaissancerentals.api.repository.FloorplanRepository;
 import com.renaissancerentals.api.repository.JobVacancyRepository;
 import com.renaissancerentals.api.repository.SubletRepository;
@@ -15,6 +14,7 @@ import com.renaissancerentals.foundation.seo.SeoDataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
+import tools.jackson.databind.ObjectMapper;
 
 class ApiSeoAutoConfigurationTest {
 

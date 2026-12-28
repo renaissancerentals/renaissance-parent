@@ -1,12 +1,12 @@
 package com.renaissancerentals.foundation.seo;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /** Rewrites the head of the single page app shell so that non JavaScript crawlers see real page metadata. */
 public class HeadRenderer {
@@ -102,7 +102,7 @@ public class HeadRenderer {
         try {
             // "<" is escaped so that no value can close the script element
             return mapper.writeValueAsString(node).replace("<", "\\u003c");
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Cannot serialise JSON-LD", e);
         }
     }

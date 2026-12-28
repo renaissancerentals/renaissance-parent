@@ -1,11 +1,11 @@
 package com.renaissancerentals.persistence.converter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.renaissancerentals.persistence.entity.ContactAdditionalInfo;
 import org.postgresql.util.PGobject;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.convert.ReadingConverter;
 import org.springframework.data.convert.WritingConverter;
+import tools.jackson.databind.ObjectMapper;
 
 public class AdditionalInfoConverter {
     @WritingConverter

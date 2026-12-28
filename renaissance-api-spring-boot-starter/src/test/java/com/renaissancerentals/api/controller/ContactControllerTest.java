@@ -6,7 +6,6 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.renaissancerentals.api.messaging.ContactMessageRequest;
 import com.renaissancerentals.api.service.ContactService;
 import com.renaissancerentals.foundation.error.GlobalExceptionHandler;
@@ -15,13 +14,16 @@ import com.renaissancerentals.foundation.error.notification.component.ExceptionN
 import java.util.concurrent.ExecutorService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 @WebMvcTest(controllers = ContactController.class)
+@TestPropertySource("classpath:renaissance-foundation-defaults.properties")
 @ContextConfiguration(classes = {ContactController.class, GlobalExceptionHandler.class})
 class ContactControllerTest {
 
@@ -88,5 +90,17 @@ class ContactControllerTest {
                 .andExpect(status().isBadRequest());
 
         verify(contactService, never()).save(any());
+    }
+
+    @Test
+    void omittedPreferencesAreFalse() throws Exception {
+        mockMvc.perform(post("/api/contact")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"firstName":"Jane","lastName":"Doe","email":"jane@example.com","phone":"8125550000","property":"p-1","currentPage":"https://site/contact"}
+                                """))
+                .andExpect(status().isOk());
+
+        verify(contactService).save(any());
     }
 }

@@ -1,7 +1,5 @@
 package com.renaissancerentals.foundation.seo;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
@@ -10,6 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /** Reads the public API of the data hosts, trying them in order. Answers are cached for a few minutes. */
 public class RemoteSeoDataSource implements SeoDataSource {
@@ -95,7 +95,7 @@ public class RemoteSeoDataSource implements SeoDataSource {
                 .orElse(List.of());
     }
 
-    private <T> T parse(String json, com.fasterxml.jackson.databind.JavaType type) {
+    private <T> T parse(String json, tools.jackson.databind.JavaType type) {
         try {
             return mapper.readValue(json, type);
         } catch (Exception e) {

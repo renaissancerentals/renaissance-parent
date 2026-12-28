@@ -2,11 +2,15 @@ package com.renaissancerentals.persistence.dao;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.renaissancerentals.persistence.entity.UnitEntity;
 import com.renaissancerentals.persistence.support.PostgresIntegrationTest;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -40,11 +44,40 @@ class UnitDaoIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
-    void findAllActiveRequiresUnitFloorplanAndPropertyAllActive() {
-        List<UnitEntity> result = unitDao.findAllActive();
+    void activeAddressesRequireUnitFloorplanAndPropertyAllActive() {
+        assertThat(unitDao.findAllActiveAddresses())
+                .extracting(UnitAddressRow::id)
+                .containsExactly("u-active");
+    }
 
-        assertThat(result).hasSize(1);
-        assertThat(result.getFirst().getId()).isEqualTo("u-active");
+    @Test
+    void activeAddressesFallBackToFloorplanThenProperty() {
+        jdbcTemplate.update("UPDATE property SET address = 'property st', zipcode = '3'");
+        assertThat(unitDao.findAllActiveAddresses())
+                .containsExactly(new UnitAddressRow("u-active", "property st", "3"));
+
+        jdbcTemplate.update("UPDATE floorplan SET address = 'floorplan st', zipcode = '2'");
+        assertThat(unitDao.findAllActiveAddresses())
+                .containsExactly(new UnitAddressRow("u-active", "floorplan st", "2"));
+
+        jdbcTemplate.update("UPDATE unit SET address = 'unit st', zipcode = '1'");
+        assertThat(unitDao.findAllActiveAddresses()).containsExactly(new UnitAddressRow("u-active", "unit st", "1"));
+    }
+
+    /** Joined columns with the same name make Spring Data warn once per column and row, which floods the log. */
+    @Test
+    void activeAddressesLogNoWarnings() {
+        var log = (Logger) LoggerFactory.getLogger("org.springframework.data.jdbc.core.convert");
+        var events = new ListAppender<ILoggingEvent>();
+        events.start();
+        log.addAppender(events);
+        try {
+            unitDao.findAllActiveAddresses();
+        } finally {
+            log.detachAppender(events);
+        }
+
+        assertThat(events.list).isEmpty();
     }
 
     @Test

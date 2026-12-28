@@ -2,13 +2,13 @@ package com.renaissancerentals.persistence.dao;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.renaissancerentals.persistence.entity.SplitBillEntity;
 import com.renaissancerentals.persistence.support.PostgresIntegrationTest;
 import java.util.List;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Covers the one hand-written write path in this module: an INSERT/UPDATE using

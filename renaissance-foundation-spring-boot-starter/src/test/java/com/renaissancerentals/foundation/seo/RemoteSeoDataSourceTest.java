@@ -7,8 +7,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.Clock;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.ObjectMapper;
 
 class RemoteSeoDataSourceTest {
 
@@ -30,7 +29,7 @@ class RemoteSeoDataSourceTest {
         source = new RemoteSeoDataSource(
                 builder.build(),
                 List.of("https://a.example", "https://b.example"),
-                new ObjectMapper().registerModule(new JavaTimeModule()),
+                new ObjectMapper(),
                 Clock.systemUTC());
     }
 

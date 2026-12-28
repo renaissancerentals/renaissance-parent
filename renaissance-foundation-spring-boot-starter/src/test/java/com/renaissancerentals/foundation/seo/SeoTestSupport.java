@@ -1,7 +1,5 @@
 package com.renaissancerentals.foundation.seo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.ObjectMapper;
 
 /** Builds a complete SEO stack around an in-memory data source and a fake single page app. */
 final class SeoTestSupport {
@@ -344,7 +343,7 @@ final class SeoTestSupport {
     record Stack(MockMvc mvc, SeoService service) {}
 
     static Stack stack(SeoProperties properties, FakeData data) {
-        var mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+        var mapper = new ObjectMapper();
         var links = new SiteLinks(properties);
         var jsonLd = new SeoJsonLd(properties, links);
         var service = new SeoService(

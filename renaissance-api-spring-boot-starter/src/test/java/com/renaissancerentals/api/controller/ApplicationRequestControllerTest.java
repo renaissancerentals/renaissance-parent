@@ -6,7 +6,6 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.renaissancerentals.api.messaging.ApplicationRequest;
 import com.renaissancerentals.api.service.ApplicationRequestService;
 import com.renaissancerentals.foundation.error.GlobalExceptionHandler;
@@ -15,11 +14,12 @@ import com.renaissancerentals.foundation.error.notification.component.ExceptionN
 import java.util.concurrent.ExecutorService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.ObjectMapper;
 
 @WebMvcTest(controllers = ApplicationRequestController.class)
 @ContextConfiguration(classes = {ApplicationRequestController.class, GlobalExceptionHandler.class})

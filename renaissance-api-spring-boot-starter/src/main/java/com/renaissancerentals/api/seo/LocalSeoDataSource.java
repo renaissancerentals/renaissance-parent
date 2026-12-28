@@ -1,6 +1,5 @@
 package com.renaissancerentals.api.seo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.renaissancerentals.api.error.NotFoundException;
 import com.renaissancerentals.api.repository.FloorplanRepository;
 import com.renaissancerentals.api.repository.JobVacancyRepository;
@@ -13,6 +12,7 @@ import com.renaissancerentals.foundation.seo.SeoDataUnavailableException;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * SEO data straight from this site's own services, for the sites that have a database. The public API JSON shape is

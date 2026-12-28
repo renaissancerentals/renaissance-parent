@@ -9,11 +9,12 @@ import org.springframework.data.repository.query.Param;
 
 public interface UnitDao extends CrudRepository<UnitEntity, String> {
 
-    @Query(
-            value = "SELECT * FROM unit u \n" + "    JOIN floorplan f ON f.id=u.floorplan_id\n"
-                    + "    JOIN property p ON p.id=f.property_id \n"
-                    + "WHERE u.active=true AND f.active=true AND p.active=true")
-    List<UnitEntity> findAllActive();
+    /** The address of every unit on the public site. A unit without its own address has that of its floorplan or property. */
+    @Query("SELECT u.id, COALESCE(u.address, f.address, p.address) AS address, "
+            + "COALESCE(u.zipcode, f.zipcode, p.zipcode) AS zipcode FROM unit u "
+            + "JOIN floorplan f ON f.id = u.floorplan_id JOIN property p ON p.id = f.property_id "
+            + "WHERE u.active = true AND f.active = true AND p.active = true")
+    List<UnitAddressRow> findAllActiveAddresses();
 
     List<UnitEntity> findAllByFloorplanId(String floorplanId);
 

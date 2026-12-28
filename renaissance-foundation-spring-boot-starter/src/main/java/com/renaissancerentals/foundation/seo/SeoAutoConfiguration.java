@@ -1,20 +1,23 @@
 package com.renaissancerentals.foundation.seo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
+import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Head metadata, canonical URLs, structured data, sitemap.xml, robots.txt and llms.txt. Switched on per site by
@@ -101,6 +104,17 @@ public class SeoAutoConfiguration {
     @ConditionalOnMissingBean
     public SeoController seoController(SeoService seo) {
         return new SeoController(seo);
+    }
+
+    /**
+     * Lets {@link SeoShellFilter} write the page after the controller has forwarded to index.html. Tomcat 11 ends the response at a
+     * forward by default, which leaves every page empty.
+     */
+    @Bean
+    @ConditionalOnClass(TomcatServletWebServerFactory.class)
+    public WebServerFactoryCustomizer<TomcatServletWebServerFactory> seoResponseAfterForward() {
+        return factory ->
+                factory.addContextCustomizers(context -> context.setSuspendWrappedResponseAfterForward(false));
     }
 
     @Bean
